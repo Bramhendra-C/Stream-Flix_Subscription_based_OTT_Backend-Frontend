@@ -3,14 +3,14 @@ renderFooter();
 
 async function loadPlans(){
   const el = document.getElementById('plansContent');
-  el.innerHTML = `<div class="empty">Loading plans…</div>`;
+  el.innerHTML = `<div class="ticket-row" aria-label="Loading plans">${Array.from({length:3}, () => '<div class="skeleton" aria-hidden="true"></div>').join('')}</div>`;
   try{
     const subs = await apiRequest('/subscriptions') || [];
     document.getElementById('planCount').textContent = `${subs.length} plan${subs.length===1?'':'s'}`;
     renderPlans(subs);
   }catch(err){
     showApiError(err);
-    el.innerHTML = `<div class="error-banner">Could not load plans. Check the API base URL in your API settings.</div>`;
+    el.innerHTML = `<div class="error-banner">Plans could not load. Check the API connection and try again.</div>`;
   }
 }
 
@@ -18,14 +18,14 @@ function renderPlans(subs){
   const el = document.getElementById('plansContent');
   const user = getSession();
   if (!subs.length){
-    el.innerHTML = `<div class="empty">No plans yet. Add one from the Admin Panel.</div>`;
+    el.innerHTML = `<div class="empty">There are no plans available right now. Please check back later.</div>`;
     return;
   }
   el.innerHTML = `<div class="ticket-row">${subs.map(s => `
     <div class="ticket">
       <div class="ticket-main">
-        <div class="ticket-desc" style="margin-bottom:auto;">${esc(s.description || '')}</div>
-        <button class="btn btn-gold btn-sm" style="align-self:flex-start;" onclick="choosePlan('${esc(s.planType)}')">
+        <div class="ticket-desc">${esc(s.description || '')}</div>
+        <button class="btn ${user && user.subscriptionType === s.planType ? 'btn-ghost' : 'btn-gold'} btn-sm" data-plan="${esc(s.planType)}" ${user && user.subscriptionType === s.planType ? 'disabled aria-current="true"' : ''}>
           ${user && user.subscriptionType === s.planType ? 'Current plan' : 'Choose plan'}
         </button>
       </div>
@@ -34,7 +34,8 @@ function renderPlans(subs){
         <div class="ticket-price mono">₹${s.price}</div>
         <div class="ticket-days">${s.durationDays} days</div>
       </div>
-    </div>`).join('')}</div>`;
+  </div>`).join('')}</div>`;
+  el.querySelectorAll('[data-plan]').forEach(button => button.addEventListener('click', () => choosePlan(button.dataset.plan)));
 }
 
 async function choosePlan(planType){

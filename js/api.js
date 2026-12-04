@@ -5,7 +5,7 @@
    between full page loads). Cleared when the browser tab closes.
 */
 
-const DEFAULT_API_BASE = 'https://streamflixserver.duckdns.org';
+const DEFAULT_API_BASE = 'http://localhost:8080';
 
 function getApiBase(){
   return sessionStorage.getItem('sf_api_base') || DEFAULT_API_BASE;
@@ -82,8 +82,7 @@ function showToast(msg, isError = false){
 }
 function showApiError(err){
   console.error(err);
-  showToast();
-  showToast(err && err.message ? 'Invalid credentials!... - ' + err.message : 'Could not reach the server.', true);
+  showToast(err && err.message ? `Request failed: ${err.message}` : 'Could not reach the server. Check the API connection and try again.', true);
 }
 
 function planRank(p){ return { FREE:0, BASIC:1, PREMIUM:3 }[p] ?? 1; }

@@ -24,7 +24,7 @@ function renderMovie(m){
   const canWatch = userCanWatch(m, user);
 
   content.innerHTML = `
-    <div class="detail-banner">${m.bannerUrl ? `<img src="${esc(m.bannerUrl)}" onerror="this.remove()">` : ''}</div>
+    <div class="detail-banner">${m.bannerUrl ? `<img src="${esc(m.bannerUrl)}" alt="Artwork for ${esc(m.title)}" onerror="this.remove()">` : ''}</div>
     <div class="detail-body">
       <h1 class="display" style="font-size:40px; margin:0 0 6px;">${esc(m.title)}</h1>
       <div class="modal-meta">${esc(m.genre||'')} ${m.releaseYear?'· '+m.releaseYear:''} ${m.language?'· '+esc(m.language):''} ${m.duration?'· '+m.duration+' min':''} ${m.rating!=null?'· ★ '+m.rating:''}</div>
@@ -36,7 +36,7 @@ function renderMovie(m){
         <div class="kv"><span>Trailer</span>${m.trailerUrl ? `<a href="${esc(m.trailerUrl)}" target="_blank" rel="noopener">Watch trailer ↗</a>` : '—'}</div>
       </div>
       ${canWatch
-        ? `<a class="btn btn-gold" href="${esc(m.videoUrl || '#')}" target="_blank" rel="noopener">▶ Watch now</a>`
+        ? (m.videoUrl ? `<a class="btn btn-gold" href="${esc(m.videoUrl)}" target="_blank" rel="noopener">▶ Watch now</a>` : `<div class="lock-msg">This title is available on your plan, but a video link has not been added yet.</div>`)
         : `<div class="lock-msg">This title needs the ${esc(m.requiredPlan)} plan${user ? '' : ' — and an account'}.
              ${user ? `<a class="btn btn-gold btn-sm" style="margin-left:8px" href="plans.html">See plans</a>`
                     : `<a class="btn btn-gold btn-sm" style="margin-left:8px" href="login.html">Log in</a>`}

@@ -12,7 +12,8 @@ function renderHeader(active, basePath = ''){
   mount.innerHTML = `
     <header>
       <a class="logo" href="${basePath}index.html"><span class="reel"></span>STREAMFLIX</a>
-      <nav class="mainnav">
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="public-nav"><span aria-hidden="true">☰</span></button>
+      <nav class="mainnav" id="public-nav" aria-label="Main navigation">
         <a href="${basePath}index.html" class="${active==='movies' ? 'active':''}">Browse</a>
         <a href="${basePath}plans.html" class="${active==='plans' ? 'active':''}">Plans</a>
       </nav>
@@ -25,6 +26,31 @@ function renderHeader(active, basePath = ''){
       </div>
     </header>
   `;
+
+  const header = mount.querySelector('header');
+  const toggle = mount.querySelector('.menu-toggle');
+  const nav = mount.querySelector('.mainnav');
+  toggle.addEventListener('click', () => {
+    const open = header.classList.toggle('menu-open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    toggle.querySelector('span').textContent = open ? '×' : '☰';
+  });
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    header.classList.remove('menu-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation');
+    toggle.querySelector('span').textContent = '☰';
+  }));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && header.classList.contains('menu-open')) {
+      header.classList.remove('menu-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open navigation');
+      toggle.querySelector('span').textContent = '☰';
+      toggle.focus();
+    }
+  });
 
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn){
@@ -39,7 +65,8 @@ function renderHeader(active, basePath = ''){
 function renderFooter(){
   const mount = document.getElementById('site-footer');
   if (!mount) return;
-  mount.innerHTML = `@StreamFlix &nbsp;·&nbsp; <a href="${window.location.pathname.includes('/admin/') ? '' : 'admin/'}admin-login.html" style="color:var(--muted);">Admin login</a>`;
+  const basePath = window.location.pathname.includes('/admin/') ? '../' : '';
+  mount.innerHTML = `<span>© StreamFlix</span> &nbsp;·&nbsp; <a href="${basePath}privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="${basePath}terms.html">Terms</a> &nbsp;·&nbsp; <a href="${basePath}admin/admin-login.html">Admin login</a>`;
 }
 
 /* ============ StreamFlix — admin-only header ============
@@ -52,7 +79,8 @@ function renderAdminHeader(activeTab){
   mount.innerHTML = `
     <header>
       <a class="logo" href="admin.html"><span class="reel"></span>STREAMFLIX <span style="color:var(--muted); font-size:16px; margin-left:6px;">/ admin</span></a>
-      <nav class="mainnav">
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="admin-nav"><span aria-hidden="true">☰</span></button>
+      <nav class="mainnav" id="admin-nav" aria-label="Admin navigation">
         <a href="admin-movies.html" class="${activeTab==='movies' ? 'active':''}">Movies</a>
         <a href="admin-subscriptions.html" class="${activeTab==='subscriptions' ? 'active':''}">Subscriptions</a>
         <a href="admin-users.html" class="${activeTab==='users' ? 'active':''}">Users</a>
@@ -63,6 +91,29 @@ function renderAdminHeader(activeTab){
       </div>
     </header>
   `;
+  const header = mount.querySelector('header');
+  const toggle = mount.querySelector('.menu-toggle');
+  toggle.addEventListener('click', () => {
+    const open = header.classList.toggle('menu-open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    toggle.querySelector('span').textContent = open ? '×' : '☰';
+  });
+  mount.querySelectorAll('.mainnav a').forEach(link => link.addEventListener('click', () => {
+    header.classList.remove('menu-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation');
+    toggle.querySelector('span').textContent = '☰';
+  }));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && header.classList.contains('menu-open')) {
+      header.classList.remove('menu-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open navigation');
+      toggle.querySelector('span').textContent = '☰';
+      toggle.focus();
+    }
+  });
   document.getElementById('adminLogoutBtn').addEventListener('click', () => {
     clearAdminLoggedIn();
     showToast('Signed out of admin.');
